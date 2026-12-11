@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ro"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ferma Vie</title>
+<meta name="claude:search" content="Platformă interactivă în română pentru tabla clasei, despre agricultură și permacultură. Copiii caută viețuitoare în două ogoare, compară cinci feluri de agricultură, rulează un simulator cu dăunători și apă, ordonează cauze și urmări, votează idei și joacă un quiz pe echipe. Desene colorate cu cer albastru și sol brun.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Lexend:wght@400;600&display=swap">
+<style>
+/* VOICE: un atelier de grădină pentru copii de 9–14 ani, pe tablă
+   IDEA: o secțiune prin pământ: viața de deasupra și cea de dedesubt
+   PICTURE: două ogoare vecine, cu viețuitoare de găsit
+   COLOUR and TYPE: cer, sol brun-vișiniu, frunză, galben de dovleac; Baloo 2 + Lexend
+   LAYOUT: câte o activitate pe ecran, schimbată din bara de sus */
+:root{color-scheme:light;--sky:#a5dcec;--soil:#4a2430;--deep:#2e141d;--leaf:#23713a;--yolk:#ffc933;--tomato:#c92f22;--ink:#2a161c;--pale:#e9f6f9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sky);color:var(--ink);font:18px/1.5 Lexend,"Trebuchet MS",sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Baloo 2","Trebuchet MS",sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,3.4vw,46px);font-weight:800}h3{font-size:24px;font-weight:800}p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:48px;border:0;border-radius:12px;padding:8px 18px;background:#fff;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,.c:focus-visible{outline:4px solid var(--tomato);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.go{background:var(--tomato);color:#fff}.on{background:var(--yolk)}
+header{background:var(--deep);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;padding:10px max(3vw,16px)}
+header h1{font-size:32px;font-weight:800}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav a{color:#fff;text-decoration:none;font-weight:600;padding:10px 16px;border-radius:12px;min-height:44px}
+nav a[aria-current]{background:var(--yolk);color:var(--ink)}
+main>section{display:none;padding:clamp(18px,2vw,30px) max(3vw,16px) 40px;max-width:1500px;margin:auto}
+main>section.show{display:block}#v-ogoare{max-width:clamp(900px,calc((100vh - 320px)*2.18),1500px)}.c:focus:not(:focus-visible){outline:0}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px 40px;margin-bottom:16px}
+.head p{max-width:62ch}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.card{background:#fff;border-radius:18px;padding:20px 22px}
+.two{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px;align-items:start}
+.scroll{overflow-x:auto;border-radius:18px}.scroll svg{display:block;width:100%;min-width:720px;height:auto}
+.c{cursor:pointer}.c .ring{fill:transparent}.c.found .ring{fill:#ffc93355;stroke:var(--yolk);stroke-width:4}
+.note{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:14px 28px;margin-top:14px;align-items:center}
+.num{font-size:40px;font-weight:800}.small{font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:17px}th,td{padding:9px 8px;text-align:left;border-bottom:2px solid var(--pale)}td.n,th.n{text-align:right;white-space:nowrap}
+canvas{display:block;width:100%;height:auto;border-radius:18px;background:var(--soil)}
+.set{display:grid;gap:14px}.set b{display:block;margin-bottom:6px}
+.set button{background:var(--pale)}.set button.on{background:var(--yolk)}.set .go{background:var(--tomato)}
+.live{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}.live div{background:#fff;border-radius:14px;padding:10px 16px}
+.lay{display:grid;gap:8px}.lay button{display:grid;grid-template-columns:minmax(0,1fr) auto;text-align:left;gap:10px;width:100%}
+.lay button.ok{background:var(--leaf);color:#fff;opacity:1}
+.bots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.bot{background:#fff;border-radius:18px;padding:16px 20px;text-align:left;display:flex;flex-direction:column;justify-content:flex-start;font-weight:400;height:100%;width:100%}
+.bot img{display:block;width:100%;height:170px;object-fit:contain;margin-bottom:8px}
+.five{grid-template-columns:repeat(5,minmax(0,1fr))}.five .bot{padding:14px 16px;font-size:16px;line-height:1.4}.five svg{width:100%;height:auto;border-radius:12px;margin-bottom:10px}.five p{margin-top:8px}[hidden]{display:none!important}
+.bot.hit{background:#cdeccf}.bot.miss{background:#ffd9d3}
+.ask{background:var(--deep);color:#fff;border-radius:18px;padding:20px 24px;margin-bottom:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 24px;align-items:center}
+.ask button{color:var(--ink)}.ask .fb{grid-column:1/-1;min-height:1.5em}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.col{border-radius:18px;background:#fff;padding:16px}.col form{display:flex;gap:6px;margin:10px 0}
+input[type=text]{width:100%;min-height:48px;border:2px solid #9c7f88;border-radius:12px;padding:6px 12px;background:#fff;font-size:17px}
+.idea{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:8px 0;border-top:2px solid var(--pale);overflow-wrap:anywhere}
+.idea button{padding:4px 12px;background:var(--pale);min-width:48px}.idea .v{background:var(--yolk)}
+.phrase{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px;font-size:20px}.phrase input{flex:1 1 220px;width:auto}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.q{font-size:clamp(24px,2.6vw,36px);line-height:1.3;min-height:4em}
+details{margin-top:18px}summary{cursor:pointer;min-height:44px;padding:8px 0;font-weight:600}details a{color:inherit}
+@media(max-width:1000px){.two,.note{grid-template-columns:minmax(0,1fr)}.bots,.five,.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){body{font-size:16px}.cols,.teams,.ask{grid-template-columns:minmax(0,1fr)}.live{grid-template-columns:1fr 1fr}.bot{padding:12px}.bot img{height:110px}nav a{padding:10px}.num{font-size:30px}}
+@media(prefers-reduced-motion:no-preference){.grow{animation:g .6s ease-out;transform-box:fill-box;transform-origin:50% 100%}@keyframes g{from{transform:scale(.2)}}}
+</style></head><body>
+<header><h1>Ferma Vie</h1><nav aria-label="Activități">
+<a href="#ogoare">Două ogoare</a><a href="#feluri">Feluri de agricultură</a><a href="#simulator">Simulator</a><a href="#lant">Lanțul problemei</a><a href="#problema">Problema noastră</a><a href="#straturi">Straturi</a><a href="#quiz">Quiz</a></nav></header>
+<main>
+
+<section id="v-ogoare"><div class="head"><h2>Cine locuiește aici?</h2><p>Atingeți fiecare viețuitoare pe care o găsiți, deasupra și sub pământ. Care ogor e mai viu?</p></div>
+<div class="scroll" id="scene"></div>
+<div class="card note"><div><span class="num" id="nl">0</span> din 3<br>doar porumb</div><div><span class="num" id="nr">0</span> din 10<br>plante amestecate</div><div aria-live="polite"><h3 id="ct">Începeți căutarea</h3><p id="cd">În stânga crește o singură plantă: se numește monocultură. În dreapta cresc multe feluri împreună, ca în permacultură, care copiază felul în care funcționează natura.</p></div></div>
+<details><summary>De unde știm</summary><p class="small">Aproximativ 59% dintre speciile Pământului trăiesc în sol, cu o marjă de ±15 puncte (<a href="https://ui.adsabs.harvard.edu/abs/2023PNAS..12004663A">Anthony și colegii, PNAS, 2023</a>). Un gram de sol poate avea milioane de bacterii din câteva mii de specii (<a href="https://www.fao.org/soils-portal/soil-biodiversity/facts-and-figures/en">FAO</a>). Desenul e simplificat: și într-un ogor de porumb trăiesc mai multe specii decât cele trei desenate.</p></details></section>
+
+<section id="v-feluri"><div class="head"><h2>Cum putem cultiva hrana?</h2><p>Niciun fel de agricultură nu e perfect. Citiți indiciul și găsiți felul potrivit.</p></div>
+<div class="ask"><div><p>Indiciul</p><h3 id="fq" style="font-size:30px"></h3></div><button class="on" id="fn">Următorul</button><p class="fb" id="ff" aria-live="polite"></p></div>
+<div class="bots five" id="fb"></div>
+<details><summary>Bine de știut</summary><p class="small">În realitate, felurile se amestecă: o fermă ecologică poate fi și regenerativă. Pentru „regenerativă” și „permacultură” nu există o definiție oficială unică, pe când „ecologic” e definit prin regulile Uniunii Europene.</p></details></section>
+
+<section id="v-straturi"><div class="head"><h2>O grădină cu șapte etaje</h2><p>Într-o pădure, plantele împart lumina pe înălțimi. Permacultura face la fel în grădină. Alegeți o plantă, apoi etajul ei.</p></div>
+<div class="two"><div><div class="scroll" id="forest"></div><p class="card" style="margin-top:14px" id="sm" aria-live="polite">Alegeți prima plantă de mai jos.</p><div class="row" id="plants" style="margin-top:14px"></div></div><div class="card"><h3 style="margin-bottom:12px">Etajele</h3><div class="lay" id="lay"></div></div></div></section>
+
+<section id="v-simulator"><div class="head"><h2>60 de zile pe ogor</h2><p>Un dăunător care mănâncă doar porumb a ajuns pe ogor. Spuneți întâi ce credeți că se întâmplă. Apoi schimbați un singur lucru o dată.</p></div>
+<div class="two"><div><canvas id="cv" width="1152" height="640" role="img" aria-label="Ogorul văzut de sus"></canvas>
+<div class="live"><div>Ziua<br><span class="num" id="sd">0</span></div><div>Porumb sănătos<br><span class="num" id="sh">100%</span></div><div>Udări<br><span class="num" id="sw">0</span></div><div>Insecte bune<br><span class="num" id="si">0</span></div></div>
+<p class="small" style="margin-top:10px" id="leg">Galben: porumb. Verde: fasole. Portocaliu: dovleac. Puncte roșii: dăunători. X închis: plantă pierdută.</p></div>
+<div class="card set"><div><b>Cum plantăm</b><div class="row" id="plan"><button data-v="mono">Doar porumb</button><button data-v="randuri">Pe rânduri</button><button data-v="amestec">Amestecat</button></div></div>
+<div><b>Ce adăugăm</b><div class="row" id="opts"><button data-v="mulci">Mulci</button><button data-v="flori">Margini cu flori</button><button data-v="insecticid">Insecticid</button></div><p class="small" style="margin-top:8px">Mulciul e un strat de paie sau frunze care acoperă pământul.</p></div>
+<div class="row"><button class="go" id="run">Pornește</button><button id="new">Alt ogor</button></div>
+<p class="small">„Pornește” păstrează același ogor și aceeași vreme, ca să puteți compara corect.</p></div></div>
+<div class="card scroll" style="margin-top:18px"><h3>Experimentele voastre</h3><table><thead><tr><th>Nr.</th><th>Plantat</th><th>Adăugat</th><th class="n">Porumb sănătos</th><th class="n">Udări</th><th class="n">Insecte bune</th></tr></thead><tbody id="tb"></tbody></table><button id="clr" style="background:var(--pale);margin-top:10px">Șterge tabelul</button></div>
+<details><summary>Cât de adevărat e simulatorul</summary><p class="small">Cifrele sunt ale jocului, nu măsurători de pe un câmp. Direcția e reală: o analiză a 552 de experimente a găsit, în medie, mai puțini dăunători și mai puține pagube acolo unde cresc mai multe feluri de plante. Aceeași analiză a găsit și o recoltă puțin mai mică la cultura principală (<a href="https://research.usfq.edu.ec/en/publications/does-plant-diversity-benefit-agroecosystems-a-synthetic-review/">Letourneau și colegii, 2011</a>). Ogorul amestecat are aici de trei ori mai puține plante de porumb.</p></details></section>
+
+<section id="v-lant"><div class="head"><h2>Cum se naște o problemă?</h2><p>O problemă are o cauză și urmări. Puneți cele patru întâmplări în ordine, de la cauză la ultima urmare.</p></div>
+<div class="row" id="lt" style="margin-bottom:16px"></div>
+<div class="two"><div class="card"><h3>Ce s-a întâmplat?</h3><div class="lay" id="ls" style="margin-top:12px"></div><p id="lf" aria-live="polite" style="margin-top:14px;min-height:3em"></p></div>
+<div class="card"><h3>Lanțul</h3><ol id="lo" style="margin:12px 0 0;padding-left:1.4em;display:grid;gap:12px;min-height:230px;align-content:start"></ol></div></div>
+<div class="ask" id="lq" style="margin:16px 0 0" hidden><div><p>De discutat</p><h3 id="ld" style="font-size:28px"></h3></div></div></section>
+
+<section id="v-problema"><div class="head"><h2>Ce problemă alegem?</h2><p>Scrieți ce pune în pericol viața de pe un câmp. Orice idee e bună la început. Apoi fiecare are 3 voturi.</p></div>
+<div class="cols" id="cols"></div>
+<div class="card phrase"><span>La noi,</span><input type="text" id="p0" aria-label="cine" placeholder="cine e în pericol"><span>are o problemă cu</span><input type="text" id="p1" aria-label="ce problemă" placeholder="ce"><span>pentru că</span><input type="text" id="p2" aria-label="de ce" placeholder="de ce"></div>
+<div class="row" style="margin-top:14px"><button id="cp">Copiază tot</button><button id="rs">Golește panoul</button><span id="cm" aria-live="polite"></span></div></section>
+
+<section id="v-quiz"><div class="head"><h2>Adevărat sau fals?</h2><p>Vorbiți în pereche înainte să răspundeți. Echipele răspund pe rând.</p></div>
+<div class="card"><p id="qt" style="font-weight:600"></p><p class="q" id="qq"></p><div class="row"><button class="go" data-a="1" style="background:var(--leaf)">Adevărat</button><button class="go" data-a="0">Fals</button><button class="on" id="qn">Următoarea</button></div><p id="qf" aria-live="polite" style="margin-top:14px;min-height:3em"></p></div>
+<div class="teams"><div class="card">Echipa Râmelor<br><span class="num" id="t0">0</span></div><div class="card">Echipa Albinelor<br><span class="num" id="t1">0</span></div></div></section>
+</main>
+<script>// Modelul simulatorului „Ferma Vie". Simplificat intenționat: un dăunător care mănâncă doar porumb, pe un ogor de 24 × 12.
+const SW = 24, SH = 12, DAYS = 60;
+function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+// o: { plan: 'mono' | 'randuri' | 'amestec', mulci, flori, insecticid }
+function makeSim(o, seed) {
+  const r = rng(seed), rain = rng(seed + 99), N = SW * SH;
+  const type = Array.from({ length: N }, (_, i) => { const x = i % SW, y = (i / SW) | 0; return o.plan === 'mono' ? 0 : o.plan === 'randuri' ? x % 3 : (x + y) % 3; });
+  const pest = new Float32Array(N), dmg = new Float32Array(N);
+  const sx = 4 + (r() * (SW - 8) | 0), sy = 3 + (r() * (SH - 6) | 0);
+  // focarul cade pe cea mai apropiată plantă de porumb
+  let best = 0, bd = 1e9;
+  for (let i = 0; i < N; i++) if (type[i] === 0) { const d = Math.hypot(i % SW - sx, ((i / SW) | 0) - sy); if (d < bd) { bd = d; best = i; } }
+  pest[best] = .6;
+  const home = .12 + (o.flori ? .25 : 0) + (o.plan === 'mono' ? 0 : .06);
+  const s = { type, pest, dmg, day: 0, help: home * .5, moist: .8, water: 0, rained: false, sprayed: false };
+  s.step = () => {
+    s.day++;
+    const next = Float32Array.from(pest);
+    let sum = 0;
+    for (let i = 0; i < N; i++) {
+      const p = pest[i]; if (!p) continue;
+      sum += p;
+      next[i] = Math.max(0, Math.min(1, next[i] + .26 * p * (1 - p) - .3 * s.help * p));
+      const x = i % SW, y = (i / SW) | 0, land = (a, b) => { if (a < 0 || b < 0 || a >= SW || b >= SH) return; const j = b * SW + a; if (type[j] === 0 && dmg[j] < 1 && !next[j]) next[j] = .2; };
+      if (p > .3) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (r() < .2) land(x + a, y + b);
+      if (r() < .16 * p) land(x + ((r() * 9 | 0) - 4), y + ((r() * 9 | 0) - 4));
+      dmg[i] += p * .06;
+      if (dmg[i] >= 1 || next[i] < .03) next[i] = 0;
+    }
+    pest.set(next);
+    s.help += .07 * (Math.min(1, home * (.8 + Math.min(.3, sum / 60))) - s.help);
+    s.sprayed = !!o.insecticid && s.day % 20 === 0;
+    if (s.sprayed) { for (let i = 0; i < N; i++) pest[i] *= .45; s.help *= .2; }
+    s.rained = rain() < .1;
+    s.moist = Math.min(1, s.moist - (o.mulci ? .045 : .075) + (s.rained ? .45 : 0));
+    if (s.moist < .25) { s.water++; s.moist = .8; }
+  };
+  s.stats = () => ({ healthy: Math.round(100 * dmg.filter((d, i) => type[i] === 0 && d < 1).length / type.filter(t => t === 0).length), water: s.water, help: Math.round(s.help * 100) });
+  return s;
+}
+</script>
+<script>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('ferma-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ferma-'+k,JSON.stringify(v))}catch{}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+/* vizualizări */
+const views=$$('main>section').map(s=>s.id.slice(2));
+const route=()=>{const h=views.includes(location.hash.slice(1))?location.hash.slice(1):views[0];
+  $$('main>section').forEach(s=>s.classList.toggle('show',s.id==='v-'+h));
+  $$('nav a').forEach(a=>a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0)};
+addEventListener('hashchange',route);
+
+/* desene */
+const line=(d,c,w=6)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const el=(x,y,a,b,c,t='')=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${c}" ${t}/>`;
+const corn=(x,y,h=190)=>line(`M${x} ${y}V${y-h}`,'#3f8f3a',9)+[.25,.45,.65,.82].map((k,i)=>{const s=i%2?1:-1,b=y-h*k;return `<path d="M${x} ${b}q${s*30} -42 ${s*56} -2q${s*-30} -18 ${s*-56} 18z" fill="${i%2?'#58ab45':'#4a9c3e'}"/>`}).join('')+`<g transform="rotate(14 ${x+9} ${y-h*.55})">${el(x+12,y-h*.55,9,22,'#f5c02c')}<path d="M${x+2} ${y-h*.5}q10 26 20 0v14q-10 14 -20 0z" fill="#7cbf52"/></g>`+[-10,0,10].map(d=>line(`M${x} ${y-h}q${d/2} -16 ${d} -24`,'#d9a441',4)).join('');
+const flower=(x,y,h,c,r=8)=>line(`M${x} ${y}V${y-h}`,'#3f8f3a',4)+[0,72,144,216,288].map(a=>`<circle cx="${x+r*1.1*Math.cos(a/57.3)}" cy="${y-h+r*1.1*Math.sin(a/57.3)}" r="${r}" fill="${c}"/>`).join('')+`<circle cx="${x}" cy="${y-h}" r="${r*.8}" fill="#7a3b12"/>`;
+const sun=(x,y,h)=>line(`M${x} ${y}V${y-h}`,'#3f8f3a',9)+el(x-20,y-h*.4,22,9,'#58ab45')+el(x+20,y-h*.55,22,9,'#4a9c3e')+Array.from({length:12},(_,i)=>el(x,y-h-30,8,17,'#ffc933',`transform="rotate(${i*30} ${x} ${y-h})"`)).join('')+`<circle cx="${x}" cy="${y-h}" r="21" fill="#6b3514"/>`;
+const pumpkin=(x,y,s=1)=>el(x-18*s,y-18*s,20*s,20*s,'#e87a1d')+el(x+18*s,y-18*s,20*s,20*s,'#d96a12')+el(x,y-18*s,19*s,22*s,'#f48f2c')+line(`M${x} ${y-38*s}q2 -10 10 -12`,'#3f8f3a',6*s);
+const tree=(x,y,h,r,c1,c2,fr)=>`<path d="M${x-h*.05} ${y}L${x-h*.03} ${y-h*.6}H${x+h*.03}L${x+h*.05} ${y}z" fill="#7a4a2b"/>`+el(x,y-h*.72,r,r*.8,c1)+el(x-r*.55,y-h*.62,r*.6,r*.5,c1)+el(x+r*.55,y-h*.64,r*.6,r*.5,c2)+el(x-r*.2,y-h*.84,r*.55,r*.4,c2)+(fr?[[-.5,.62],[.1,.7],[.55,.6],[-.15,.86],[.4,.8]].map(([a,b])=>`<circle cx="${x+a*r}" cy="${y-b*h}" r="${r*.1}" fill="${fr}"/>`).join(''):'');
+const root=(x,y,d,c='#e9cfae')=>line(`M${x} ${y}v${d}M${x} ${y+d*.25}l-${d*.3} ${d*.35}M${x} ${y+d*.4}l${d*.35} ${d*.35}M${x} ${y+d*.65}l-${d*.2} ${d*.25}`,c,4);
+
+/* ogoare */
+const G=350,bee=`${el(-5,-13,8,13,'#ffffffd0','transform="rotate(-20)"')}${el(8,-13,8,13,'#ffffffd0','transform="rotate(20)"')}${el(0,0,19,12,'#ffc933')}<path d="M-6 -11v22M4 -11.500v23" stroke="#2a161c" stroke-width="5"/><circle cx="17" cy="-2" r="6" fill="#2a161c"/>`;
+const worm=line('M-28 4q10 -16 20 -2t18 -2t18 -4','#e58a86',10)+line('M-4 1l7 -1','#c96660',10);
+const beast=[
+ ['l',92,G-84,'Vierme de porumb','Mănâncă porumb. Aici are mâncare cât vede cu ochii, așa că se înmulțește repede.',`${line('M-20 6q8 -14 16 0t16 0','#b8d04a',13)}<circle cx="15" cy="4" r="8" fill="#6b4a1d"/>`],
+ ['l',410,G-118,'Afidă','O insectă mică ce suge seva plantelor. Fără buburuze prin preajmă, nu o oprește nimeni.',`${el(0,0,15,11,'#6cbf3d')}${line('M-8 9l-6 9M0 10v10M8 9l6 9M12 -6l10 -9','#2f5c1c',3)}<circle cx="9" cy="-3" r="3" fill="#2a161c"/>`],
+ ['l',270,G+120,'Râmă','Sapă tuneluri prin care intră aer și apă. În pământul tare și descoperit sunt puține.',worm],
+ ['r',716,G-205,'Albină','Duce polenul de la o floare la alta. Trei sferturi dintre culturile de hrană ale lumii depind, măcar în parte, de polenizatori.',bee],
+ ['r',886,G-70,'Buburuză','Mănâncă afide. E paznicul grădinii și nu cere insecticid.',`${el(0,0,20,16,'#d5301f')}${line('M0 -16V16','#2a161c',3)}<circle cx="0" cy="-15" r="8" fill="#2a161c"/><circle cx="-9" cy="-2" r="4"/><circle cx="9" cy="-2" r="4"/><circle cx="-7" cy="8" r="3"/><circle cx="7" cy="8" r="3"/>`],
+ ['r',1062,G-292,'Pițigoi','Prinde omizi ca să-și hrănească puii. Are nevoie de copaci în care să-și facă cuib.',`${el(0,0,21,16,'#f2d13c')}<path d="M-18 -4l-22 -10l6 16z" fill="#466a8c"/>${el(-3,-3,13,9,'#5f86a8')}<circle cx="16" cy="-11" r="11" fill="#22303c"/><circle cx="16" cy="-8" r="5" fill="#fff"/><path d="M26 -12l10 3l-10 4z" fill="#2a161c"/>${line('M-4 15v9M5 15v9','#2a161c',3)}`],
+ ['r',985,G-12,'Arici','Iese noaptea și mănâncă melci, gândaci și larve. Doarme iarna sub frunze.',`<path d="M-34 10Q-30 -26 4 -24Q24 -20 26 10z" fill="#6b4a33"/>${line('M-28 -8l-6 -9M-17 -18l-4 -11M-3 -24l0 -11M10 -21l6 -9','#3b2517',4)}<path d="M18 10q0 -16 12 -12q12 6 14 12z" fill="#d9b08c"/><circle cx="43" cy="8" r="4"/><circle cx="29" cy="2" r="3"/>`],
+ ['r',690,G+64,'Râmă','Trage frunzele în pământ și le preface în hrană pentru plante. Aici are ce mânca, de aceea sunt mai multe.',worm],
+ ['r',775,G+150,'Ciuperci ajutătoare','Firele lor subțiri se leagă de rădăcini. Aduc plantei apă și fosfor, iar planta le dă zahăr.',`${line('M-34 8q16 -26 30 -4t34 -10M-10 -8l-8 -18M8 0l12 22M-20 2l-6 20','#fff7dd',4)}${el(22,-22,15,9,'#f0a04b')}${line('M22 -16v16','#fff7dd',7)}`],
+ ['r',872,G+92,'Bacteriile fasolei','Trăiesc în nodulii de pe rădăcini și iau azot din aer. E îngrășământ făcut de plantă și bacterii împreună.',`${line('M0 -26V26M0 -8l-18 14M0 4l18 12','#e9cfae',5)}${[[-18,8],[18,18],[0,-12],[2,22],[-7,0]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="8" fill="#f09aa8" stroke="#b64f65" stroke-width="2"/>`).join('')}`],
+ ['r',985,G+170,'Cârtiță','Afânează pământul când sapă și mănâncă larve. Grădinarii se ceartă cu ea din cauza mușuroaielor.',`${el(0,0,34,20,'#54474f')}<path d="M28 -8q18 4 18 10q-8 8 -20 6z" fill="#e7a6a6"/>${el(16,18,12,7,'#e7a6a6')}${el(-16,18,10,6,'#e7a6a6')}<circle cx="22" cy="-5" r="2.500" fill="#fff"/>`],
+ ['r',1120,G+90,'Colembole','Mai mici de câțiva milimetri. Rod frunze moarte și ciuperci și țin solul curat. Noi le-am desenat uriașe.',`${el(0,0,20,10,'#8f9fd0')}${line('M-18 4l-16 10M-6 9v9M4 9v9M12 7l4 9M18 -4l12 -11','#4d5a8c',3)}<circle cx="18" cy="-2" r="8" fill="#7485bd"/><circle cx="20" cy="-4" r="2"/>`],
+ ['r',1150,G-60,'Păianjen','Nu e insectă, are opt picioare. Prinde muște, afide și molii în plasă.',`${line('M0 -70V-10','#fff',2)}${line('M-8 -2l-20 -12M-8 2h-23M-8 6l-18 13M8 -2l20 -12M8 2h23M8 6l18 13','#2a161c',3)}${el(0,4,11,13,'#5b3340')}<circle cx="0" cy="-10" r="7" fill="#2a161c"/>`]];
+{let s=`<svg viewBox="0 0 1240 570" role="group" aria-label="Două ogoare în secțiune"><defs><linearGradient id="sk" x2="0" y2="1"><stop stop-color="#5fbfdc"/><stop offset="1" stop-color="#d6f1f3"/></linearGradient><linearGradient id="s1" x2="0" y2="1"><stop stop-color="#b08d6b"/><stop offset="1" stop-color="#8d6a50"/></linearGradient><linearGradient id="s2" x2="0" y2="1"><stop stop-color="#5a2c2e"/><stop offset="1" stop-color="#2e141d"/></linearGradient></defs>
+<rect width="1240" height="${G}" fill="url(#sk)"/><circle cx="560" cy="70" r="38" fill="#ffdf6b"/><path d="M0 ${G}V${G-70}Q160 ${G-120} 330 ${G-76}T700 ${G-92}T1240 ${G-84}V${G}z" fill="#9fcf8d"/>
+<rect y="${G}" width="600" height="220" fill="url(#s1)"/><rect x="600" y="${G}" width="640" height="220" fill="url(#s2)"/>`;
+s+=line(`M40 ${G}l10 30l-8 26M230 ${G}l-9 24l12 30M350 ${G}l8 34M505 ${G}l-8 28l10 22`,'#6f4f39',4);
+for(let i=0;i<8;i++)s+=root(50+i*68,G,44)+corn(50+i*68,G,186+(i%3)*8);
+s+=root(1085,G,120)+root(655,G,90)+root(735,G,60)+root(930,G,70)+tree(1090,G,300,96,'#3f8f3a','#58ab45','#d5301f');
+s+=sun(652,G,200)+corn(800,G,200)+line(`M812 ${G}q-26 -34 -8 -62t-6 -60t8 -50`,'#8fd05a',5)+[40,95,150].map(d=>el(812,G-d,11,7,'#8fd05a')).join('')+corn(930,G,180);
+s+=flower(700,G,66,'#f2f2ff')+flower(722,G,104,'#e77fb3',9)+flower(1180,G,58,'#b487e0')+flower(1208,G,84,'#f2f2ff')+pumpkin(868,G+2)+pumpkin(1030,G+2,.7);
+s+=Array.from({length:42},(_,i)=>line(`M${608+i*15} ${G+3+(i*7)%9}l16 ${(i%3-1)*5}`,i%2?'#e0b65c':'#b98236',5)).join('');
+s+=line(`M600 ${G-64}V${G+10}M590 ${G-50}H610M590 ${G-24}H610`,'#fff',7);
+s+=`<g font-family="'Baloo 2',sans-serif" font-weight="800" font-size="30" fill="#2a161c"><text x="24" y="44">Doar porumb</text><text x="640" y="44">Plante amestecate</text></g>`;
+s+=beast.map((b,i)=>`<g class="c" tabindex="0" role="button" aria-label="${b[3]}" data-i="${i}" transform="translate(${b[1]} ${b[2]})"><circle class="ring" r="46"/>${b[5]}</g>`).join('')+'</svg>';
+$('#scene').innerHTML=s;const got=new Set();
+const tap=g=>{const b=beast[g.dataset.i];got.add(g.dataset.i);g.classList.add('found');$('#ct').textContent=b[3];$('#cd').textContent=b[4];const n=k=>[...got].filter(i=>beast[i][0]===k).length;$('#nl').textContent=n('l');$('#nr').textContent=n('r')};
+$$('.c').forEach(g=>{g.onclick=()=>tap(g);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap(g)}}})}
+
+/* straturi: [etaj, explicație, plantă, desen] */
+const L=[['Copaci înalți','Țin umbră și opresc vântul.','Nuc',()=>tree(150,400,370,120,'#2f7a3a','#3f8f3a')],
+['Copaci mici','Cresc la marginea umbrei celor mari.','Cireș',()=>tree(370,400,235,74,'#4a9c3e','#6cbf4d','#c92f22')],
+['Arbuști','Fructe la înălțimea mâinii și adăpost pentru păsări.','Zmeur',()=>el(520,358,48,44,'#3f8f3a')+el(550,374,36,28,'#58ab45')+[[495,345],[520,330],[545,352],[515,370],[562,372]].map(p=>el(...p,7,9,'#d22a5a')).join('')],
+['Ierburi','Aromele și florile lor atrag insecte.','Leuștean',()=>[-22,-8,8,22].map(d=>line(`M640 400q${d/2} -40 ${d} -72`,'#3f8f3a',5)+el(640+d,324,12,10,'#7cbf52')).join('')],
+['Acoperitoare','Țin pământul umbrit și umed.','Căpșun',()=>[700,735,770].map(x=>el(x,392,20,11,'#4a9c3e')+el(x+6,399,7,9,'#d5301f')).join('')],
+['Rădăcini','Hrana crește sub pământ.','Morcov',()=>[820,850].map(x=>`<path d="M${x-11} 402h22l-11 66z" fill="#f07c1e"/>`+[-9,0,9].map(d=>line(`M${x} 402q${d/2} -18 ${d} -34`,'#58ab45',4)).join('')).join('')],
+['Cățărătoare','Urcă pe altele și nu ocupă loc jos.','Viță-de-vie',()=>line('M920 400V190M1000 400V190M905 200H1015','#8a5a35',9)+line('M930 400q-20 -70 10 -110t20 -84t36 2','#3f8f3a',6)+[[925,310],[952,255],[940,220],[985,206]].map(p=>el(...p,19,15,'#6cbf4d')).join('')+[[0,0],[12,0],[6,10],[-4,10],[6,20]].map(([a,b])=>`<circle cx="${965+a}" cy="${246+b}" r="7" fill="#6a3a8c"/>`).join('')]];
+{const done=new Set();let sel=null;const order=[4,0,6,2,5,1,3];
+const draw=last=>{$('#forest').innerHTML=`<svg viewBox="0 0 1040 500" role="img" aria-label="Grădina cu plantele așezate"><rect width="1040" height="400" fill="#d6f1f3"/><circle cx="900" cy="76" r="38" fill="#ffdf6b"/><rect y="400" width="1040" height="100" fill="#4a2430"/>${[...done].map(i=>`<g class="${i===last?'grow':''}">${L[i][3]()}</g>`).join('')}</svg>`;
+ $('#plants').innerHTML=order.map(i=>`<button data-i="${i}" class="${sel===i?'on':''}" ${done.has(i)?'disabled':''}>${L[i][2]}</button>`).join('');
+ $('#lay').innerHTML=L.map((l,i)=>`<button data-i="${i}" style="background:${done.has(i)?'':'var(--pale)'}" class="${done.has(i)?'ok':''}"><span>${l[0]}</span><span>${done.has(i)?l[2]:''}</span></button>`).join('')};
+$('#plants').onclick=e=>{const b=e.target.closest('button');if(!b)return;sel=+b.dataset.i;draw();$('#sm').textContent=L[sel][2]+': la ce etaj crește?'};
+$('#lay').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(done.has(i))return;if(sel===null){$('#sm').textContent='Alegeți întâi o plantă.';return}
+ if(i===sel){done.add(i);$('#sm').textContent=`${L[i][2]}, corect. ${L[i][1]}`+(done.size===7?' Grădina e completă: șapte recolte de pe același loc!':'');sel=null;draw(i)}else $('#sm').textContent=`Nu chiar. Gândiți-vă cât de înalt crește: ${L[sel][2]}.`};
+draw()}
+
+/* simulator */
+{const cv=$('#cv'),g=cv.getContext('2d'),C=48,TOP=32,o={plan:'mono',mulci:false,flori:false,insecticid:false};let seed=store.get('seed',7919),s,timer,runs=store.get('runs',[]);
+const names={mono:'Doar porumb',randuri:'Pe rânduri',amestec:'Amestecat'},adds={mulci:'mulci',flori:'flori',insecticid:'insecticid'};
+const paint=()=>{const m=s.moist;g.fillStyle=`rgb(${150-82*m|0},${104-66*m|0},${78-34*m|0})`;g.fillRect(0,0,1152,640);
+ if(o.mulci){g.strokeStyle='#d9ad5566';g.lineWidth=5;for(let i=0;i<420;i++){const x=(i*97)%1152,y=TOP+(i*61)%576;g.beginPath();g.moveTo(x,y);g.lineTo(x+20,y+(i%5-2)*4);g.stroke()}}
+ for(const y of [0,608]){g.fillStyle=o.flori?'#58ab45':'#8d6a50';g.fillRect(0,y,1152,32);if(o.flori)for(let i=0;i<36;i++){g.fillStyle=['#fff','#e77fb3','#ffc933','#b487e0'][i%4];g.beginPath();g.arc(16+i*32,y+16+(i%3-1)*5,7,0,7);g.fill()}}
+ for(let i=0;i<SW*SH;i++){const x=(i%SW+.5)*C,y=TOP+((i/SW|0)+.5)*C,t=s.type[i];
+  if(s.dmg[i]>=1){g.strokeStyle='#26120c';g.lineWidth=6;g.beginPath();g.moveTo(x-10,y-10);g.lineTo(x+10,y+10);g.moveTo(x+10,y-10);g.lineTo(x-10,y+10);g.stroke();continue}
+  g.fillStyle=['#5fae45','#2f7d3b','#4f9440'][t];for(let k=0;k<4;k++){g.beginPath();g.ellipse(x,y,20,7,k*.785+t*.3,0,7);g.fill()}
+  g.fillStyle=['#ffd23c','#9be36a','#f48f2c'][t];g.beginPath();g.arc(x,y,t===2?11:8,0,7);g.fill();
+  const n=Math.ceil(s.pest[i]*5);g.fillStyle='#e01f1f';for(let k=0;k<n;k++){g.beginPath();g.arc(x+14*Math.cos(k*2.4+i),y+14*Math.sin(k*2.4+i),5,0,7);g.fill()}}
+ const h=Math.round(s.help*60);for(let k=0;k<h;k++){const a=k*137.5+s.day*(k%2?9:-7),x=(a*7.3%1152+1152)%1152,y=TOP+((k*71+s.day*5)%576);g.fillStyle='#fff';g.beginPath();g.ellipse(x-4,y-5,6,4,.5,0,7);g.ellipse(x+4,y-5,6,4,-.5,0,7);g.fill();g.fillStyle='#2b4fc9';g.beginPath();g.arc(x,y,5,0,7);g.fill()}
+ if(s.sprayed){g.fillStyle='#ffffff99';g.fillRect(0,0,1152,640)}
+ const q=s.stats();$('#sd').textContent=s.day;$('#sh').textContent=q.healthy+'%';$('#sw').textContent=q.water;$('#si').textContent=q.help};
+const reset=()=>{clearInterval(timer);timer=0;s=makeSim(o,seed);$('#run').textContent='Pornește';paint()};
+const table=()=>{$('#tb').innerHTML=runs.length?runs.map((r,i)=>`<tr><td>${i+1}</td><td>${names[r.plan]}</td><td>${r.add||'nimic'}</td><td class="n">${r.healthy}%</td><td class="n">${r.water}</td><td class="n">${r.help}</td></tr>`).join(''):'<tr><td colspan="6">Porniți primul experiment. Rezultatul apare aici.</td></tr>'};
+const marks=()=>{$$('#plan button').forEach(b=>{const v=b.dataset.v===o.plan;b.classList.toggle('on',v);b.setAttribute('aria-pressed',v)});$$('#opts button').forEach(b=>{b.classList.toggle('on',o[b.dataset.v]);b.setAttribute('aria-pressed',o[b.dataset.v])})};
+$('#plan').onclick=e=>{const v=e.target.dataset.v;if(v){o.plan=v;marks();reset()}};$('#opts').onclick=e=>{const v=e.target.dataset.v;if(v){o[v]=!o[v];marks();reset()}};
+$('#run').onclick=()=>{if(timer){reset();return}reset();$('#run').textContent='Oprește';timer=setInterval(()=>{s.step();paint();if(s.day>=DAYS){clearInterval(timer);timer=0;$('#run').textContent='Pornește din nou';runs=[...runs,{plan:o.plan,add:Object.keys(adds).filter(k=>o[k]).map(k=>adds[k]).join(', '),...s.stats()}].slice(-12);store.set('runs',runs);table()}},170)};
+$('#new').onclick=()=>{seed=1+Math.random()*1e6|0;store.set('seed',seed);reset()};$('#clr').onclick=()=>{runs=[];store.set('runs',runs);table()};
+marks();reset();table()}
+
+/* feluri de agricultură */
+{const bg=(sky,soil,x)=>`<svg viewBox="0 0 240 130" aria-hidden="true"><rect width="240" height="130" fill="${sky}"/><rect y="96" width="240" height="34" fill="${soil}"/>${x}</svg>`;
+const sp=(x,y,h,c='#4a9c3e')=>line(`M${x} ${y}V${y-h}M${x} ${y-h*.4}l-8 -9M${x} ${y-h*.4}l8 -9`,c,4);
+const leaf=(x,y)=>el(x-9,y-7,11,7,'#6cbf4d')+el(x+9,y-7,11,7,'#58ab45')+el(x,y-14,9,9,'#8fd05a');
+const B=[['Convențională','De obicei un singur fel de plantă pe suprafețe mari, cu mașini, îngrășăminte și pesticide.','multă hrană, repede și ieftin','solul și insectele pot avea de suferit',bg('#cdeaf2','#a9825f',Array.from({length:13},(_,i)=>sp(12+i*18,98,44,'#d9a441')).join('')+'<rect x="150" y="58" width="52" height="28" rx="4" fill="#c92f22"/><rect x="156" y="34" width="26" height="26" rx="3" fill="#c92f22"/><rect x="161" y="39" width="16" height="14" fill="#d6f1f3"/><circle cx="164" cy="88" r="18" fill="#2a161c"/><circle cx="164" cy="88" r="7" fill="#ffc933"/><circle cx="200" cy="94" r="11" fill="#2a161c"/>')],
+['Ecologică','Fără îngrășăminte cu azot de sinteză și doar cu substanțe de pe o listă aprobată. Folosește gunoi de grajd și schimbă culturile.','mai puține substanțe pe câmp','recolta e de obicei mai mică, iar prețul mai mare',bg('#cdeaf2','#6b3f35',[24,60,96].map(x=>leaf(x,98)).join('')+[130,148].map(x=>sp(x,98,36)).join('')+'<path d="M166 98q26 -52 58 0z" fill="#7a4a2b"/>'+line('M196 70l18 -42M207 24l14 6','#d9a441',5))],
+['Regenerativă','Pământul e săpat cât mai puțin și rămâne acoperit tot anul, ca să se refacă.','solul ține mai bine apa și viața','rezultatele vin după câțiva ani',bg('#cdeaf2','#3b1b22',Array.from({length:20},(_,i)=>line(`M${4+i*12} ${97+i%3*3}l12 ${i%3-1}`,i%2?'#e0b65c':'#b98236',4)).join('')+[22,62,102,142,182,220].map((x,i)=>i%2?leaf(x,97):sp(x,97,46)).join('')+`<g transform="translate(120 118) scale(.6)">${worm}</g>`)],
+['Permacultură','O grădină proiectată ca natura: multe plante, pe mai multe înălțimi, care se ajută între ele.','multă viață pe loc puțin','cere timp, planificare și muncă de mână',bg('#cdeaf2','#4a2430',tree(54,98,92,36,'#3f8f3a','#58ab45','#d5301f')+leaf(104,98)+flower(126,98,36,'#e77fb3',5)+`<g transform="translate(160 98) scale(.45)">${sun(0,0,130)}</g>`+pumpkin(204,99,.6))],
+['Hidroponică','Plantele cresc fără pământ, cu rădăcinile în apă cu hrană dizolvată, de obicei în sere.','puțină apă, recoltă și iarna','cere electricitate și aparate, iar sol viu nu există',bg('#e4dcf3','#8a94a6','<path d="M8 96V34L120 8L232 34V96" fill="#ffffff88" stroke="#fff" stroke-width="5"/><rect x="20" y="66" width="200" height="22" rx="8" fill="#4aa9d6"/>'+[44,84,124,164,200].map(x=>leaf(x,66)+line(`M${x} 68v12`,'#fff',3)).join(''))]];
+const Q=[['Pe 200 de hectare crește doar grâu, iar mașini mari fac aproape toată treaba.',0,'E agricultura convențională. Așa se lucrează cea mai mare parte din câmpurile Europei.'],['Salata crește fără pământ, cu rădăcinile în apă.',4,'Hidroponică, de la „hydro”, adică apă.'],['Fermierul nu mai ară, iar pământul e acoperit și iarna.',2,'Regenerativă. Scopul ei este ca solul să fie mai bun în fiecare an.'],['Sub un măr cresc zmeură, leuștean și căpșuni.',3,'Permacultură. Copiază etajele unei păduri.'],['Pe etichetă e o frunză verde făcută din stele.',1,'Ecologică. Frunza e semnul Uniunii Europene pentru produse ecologice.'],['Avem de hrănit foarte mulți oameni, cu preț mic.',0,'Aici e puternică agricultura convențională. Întrebarea grea: cum facem asta fără să stricăm solul?'],['Vrem legume proaspete iarna, în mijlocul orașului.',4,'Hidroponică se poate și într-o clădire. Dar pe cine ajută dintre viețuitoarele câmpului?']];
+let k=0;$('#fb').innerHTML=B.map((b,i)=>`<button class="bot" data-i="${i}">${b[4]}<h3 style="font-size:22px">${b[0]}</h3><p>${b[1]}</p><p><b>Bun:</b> ${b[2]}.</p><p><b>Greu:</b> ${b[3]}.</p></button>`).join('');
+const show=()=>{$('#fq').textContent=Q[k][0];$('#ff').textContent='Atingeți cartonașul potrivit.';$$('#fb .bot').forEach(b=>b.classList.remove('hit','miss'))};
+$$('#fb .bot').forEach(b=>b.onclick=()=>{const ok=Q[k][1]===+b.dataset.i;b.classList.add(ok?'hit':'miss');$('#ff').textContent=ok?Q[k][2]:'Nu se potrivește cel mai bine. Mai citiți o dată cartonașele.'});
+$('#fn').onclick=()=>{k=(k+1)%Q.length;show()};show()}
+
+/* lanțul problemei */
+{const C=[['Pământul gol',['După recoltă, câmpul rămâne gol.','Ploaia și vântul iau pământul bun de deasupra.','Râmele și ciupercile rămân fără hrană și adăpost.','Plantele cresc mai slab în anul următor.'],'Cine are de suferit: doar fermierul?'],
+['Câmp fără flori',['Pe tot câmpul crește un singur fel de plantă.','Florile sălbatice de pe margini dispar.','Albinele găsesc hrană doar câteva săptămâni pe an.','Vin mai puține albine, iar livezile vecine fac mai puține fructe.'],'De ce îi pasă unui om care nu are câmp?'],
+['Stropit prea des',['Dăunătorii se înmulțesc pe câmp.','Fermierul stropește cu insecticid.','Mor și buburuzele, care îi mâncau pe dăunători.','Dăunătorii se întorc și nu îi mai oprește nimeni.'],'Lanțul se întoarce la început. Ce face fermierul data viitoare?'],
+['Câmpul uscat',['Vara e tot mai caldă și plouă rar.','Pământul neacoperit se usucă și crapă.','Viețuitoarele mici din sol mor sau coboară adânc.','Trebuie udat mai des, iar apa din râuri scade.'],'Cine mai are nevoie de apa din râu?']];
+const ord=[2,0,3,1];let k=0,at=0;
+const draw=()=>{const c=C[k];$('#lt').innerHTML=C.map((x,i)=>`<button data-i="${i}" class="${i===k?'on':''}" aria-pressed="${i===k}">${x[0]}</button>`).join('');
+$('#ls').innerHTML=ord.map(i=>`<button data-i="${i}" ${i<at?'disabled':''} style="background:var(--pale)">${c[1][i]}</button>`).join('');
+$('#lo').innerHTML=c[1].slice(0,at).map(t=>`<li>${t}</li>`).join('');$('#lq').hidden=at<4;$('#ld').textContent=c[2]};
+$('#lt').onclick=e=>{const i=e.target.dataset.i;if(i){k=+i;at=0;$('#lf').textContent='Cu ce a început totul?';draw()}};
+$('#ls').onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;if(+i===at){at++;$('#lf').textContent=at<4?'Da. Și apoi?':'Lanțul e complet.'}else $('#lf').textContent='Încă nu. Ce trebuie să se întâmple înainte?';draw()};
+$('#lf').textContent='Cu ce a început totul?';draw()}
+
+/* panoul */
+{const K=['Solul','Insectele bune','Apa','Plantele și semințele'];let d=store.get('idei',K.map(()=>[]));const P=['#p0','#p1','#p2'];let f=store.get('fraza',['','','']);
+P.forEach((p,i)=>{$(p).value=f[i];$(p).oninput=()=>{f[i]=$(p).value;store.set('fraza',f)}});
+const draw=()=>{store.set('idei',d);$('#cols').innerHTML=K.map((n,c)=>`<div class="col"><h3>${n}</h3><form data-c="${c}"><input type="text" maxlength="120" aria-label="Problemă nouă: ${n}" placeholder="Ce problemă e aici?"><button class="on" aria-label="Adaugă">+</button></form>${d[c].map((x,i)=>`<div class="idea"><span>${esc(x.t)}</span><button class="v" data-v="${c},${i}" aria-label="Votează">${+x.v} ${+x.v===1?'vot':'voturi'}</button><button data-x="${c},${i}" aria-label="Șterge ideea">×</button></div>`).join('')}</div>`).join('')};
+$('#cols').onsubmit=e=>{e.preventDefault();const c=+e.target.dataset.c,t=e.target.querySelector('input').value.trim();if(t){d[c].push({t,v:0});draw();$(`form[data-c="${c}"] input`).focus()}};
+$('#cols').onclick=e=>{const v=e.target.dataset.v,x=e.target.dataset.x;if(v){const[c,i]=v.split(',');d[c][i].v++;draw()}if(x){const[c,i]=x.split(',');d[c].splice(i,1);draw()}};
+$('#cp').onclick=async()=>{const t=K.map((n,c)=>n+'\n'+(d[c].map(x=>`- ${x.t} (${x.v})`).join('\n')||'-')).join('\n\n')+`\n\nLa noi, ${f[0]||'…'} are o problemă cu ${f[1]||'…'} pentru că ${f[2]||'…'}.`;try{await navigator.clipboard.writeText(t);$('#cm').textContent='Copiat. Lipiți în jurnalul echipei.'}catch{$('#cm').textContent='Nu s-a putut copia. Faceți o poză la panou.'}};
+let sure=0;$('#rs').onclick=()=>{if(!sure){sure=setTimeout(()=>{sure=0;$('#rs').textContent='Golește panoul'},4000);$('#rs').textContent='Apasă încă o dată ca să golești';return}clearTimeout(sure);sure=0;$('#rs').textContent='Golește panoul';d=K.map(()=>[]);f=['','',''];P.forEach(p=>$(p).value='');store.set('fraza',f);draw()};draw()}
+
+/* quiz */
+{const Q=[['Mai mult de jumătate dintre speciile Pământului trăiesc în sol.',1,'Adevărat. Cea mai nouă estimare e de aproximativ 59%.'],['Monocultură înseamnă că pe un câmp cresc multe feluri de plante.',0,'Fals. „Mono” înseamnă unul: o singură plantă pe tot câmpul.'],['Toate insectele de pe un câmp sunt dăunători.',0,'Fals. Buburuzele mănâncă afide, iar albinele polenizează.'],['Fasolea poate folosi azotul din aer cu ajutorul unor bacterii.',1,'Adevărat. Bacteriile trăiesc în noduli, pe rădăcinile ei.'],['Doi centimetri și jumătate de sol se formează într-un an.',0,'Fals. Pe terenuri agricole durează cam 500 de ani, spune FAO.'],['Mulciul ajută pământul să rămână umed.',1,'Adevărat. Ține umbră, iar apa se evaporă mai greu.'],['Insecticidul omoară doar dăunătorii.',0,'Fals. Multe insecticide omoară și insectele folositoare.'],['Permacultura înseamnă să lași grădina de capul ei.',0,'Fals. Se planifică atent, ca plantele să se ajute între ele.']];
+let k=0,sc=[0,0],lock=false;const show=()=>{lock=false;$('#qt').textContent=`Întrebarea ${k+1} din ${Q.length}. Răspunde Echipa ${k%2?'Albinelor':'Râmelor'}.`;$('#qq').textContent=Q[k][0];$('#qf').textContent='';$('#t0').textContent=sc[0];$('#t1').textContent=sc[1];$('#qn').textContent='Următoarea';$$('[data-a]').forEach(b=>b.disabled=false)};
+$$('[data-a]').forEach(b=>b.onclick=()=>{if(lock)return;lock=true;const ok=+b.dataset.a===Q[k][1];if(ok)sc[k%2]++;$('#qf').textContent=(ok?'Punct pentru voi! ':'De data asta nu. ')+Q[k][2];$('#t0').textContent=sc[0];$('#t1').textContent=sc[1];$$('[data-a]').forEach(x=>x.disabled=true);if(k===Q.length-1)$('#qn').textContent='Joacă din nou'});
+$('#qn').onclick=()=>{k++;if(k>=Q.length){k=0;sc=[0,0]}show()};show()}
+route();
+}</script></body></html>
